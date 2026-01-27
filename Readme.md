@@ -11,7 +11,6 @@ A minimal URL shortener built with FastAPI and SQLite. It exposes a simple API t
 - [main.py](main.py): FastAPI app with shorten and redirect routes
 - [db.py](db.py): Database models and session setup
 - [utils.py](utils.py): Base62 encoder used to generate short codes
-- [index.html](index.html) / [style.css](style.css) / [script.js](script.js): Simple UI for shortening URLs
 - [requirements.txt](requirements.txt): Python dependencies
 
 ## Getting Started (Windows)
@@ -65,3 +64,10 @@ The current implementation returns a URL using the server host configured inside
 - Add Redis caching
 - Celery for async tasks
 - Dockerization and CI/CD
+
+### Rate Limiter (Security)
+
+ByteByteGo wrap-up: malicious users can spam shorten API.
+Simple POC limiter:
+max 5 requests/minute per IP
+Use slowapi library.
