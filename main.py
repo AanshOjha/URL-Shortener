@@ -2,7 +2,6 @@ import os
 from collections import defaultdict
 
 import uvicorn
-from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
@@ -12,23 +11,22 @@ from slowapi.util import get_remote_address
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from urllib.parse import urlparse
-
-from db import SessionLocal, URL
-from utils import encode_base62
-
+from dotenv import load_dotenv
 
 load_dotenv()
+from db import SessionLocal, URL
+from utils import encode_base62
+from redis_client import r
+
 host = os.environ.get("host")
 SHORTCODE_GENERATION_RATE_LIMIT = os.environ.get("SHORTCODE_GENERATION_RATE_LIMIT")
 REDIRECT_RATE_LIMIT = os.environ.get("REDIRECT_RATE_LIMIT")
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=get_remote_address, storage_uri=os.environ.get("REDIS_URL"))
 app = FastAPI()
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# dict as cache 
-cache = {}
 
 click_counter = defaultdict(int)
 
@@ -51,7 +49,7 @@ class ShortenRequest(BaseModel):
 
 
 @app.post("/api/v1/shorten")
-@limiter.limit(f"{SHORTCODE_GENERATION_RATE_LIMIT}/minute")
+@limiter.limit(f"{os.environ.get("SHORTCODE_GENERATION_RATE_LIMIT")}/{os.environ.get("RATE_LIMIT_UNIT")}")
 def shorten(request: Request, req: ShortenRequest, db: Session = Depends(get_db)):
     if not is_valid_url(req.longUrl):
         return {"error": "Invalid URL"}
@@ -83,33 +81,43 @@ def shorten(request: Request, req: ShortenRequest, db: Session = Depends(get_db)
 
 
 @app.get("/{code}")
-@limiter.limit(f"{REDIRECT_RATE_LIMIT}/minute")
+@limiter.limit(f"{os.environ.get("REDIRECT_RATE_LIMIT")}/{os.environ.get("RATE_LIMIT_UNIT")}")
 def get_url(request: Request, code: str, db: Session = Depends(get_db)):
-    if code in cache:
-        click_counter[code] += 1
-        return RedirectResponse(cache[code], status_code=302)
+    cached_url = r.get(f"url:{code}")
+    if cached_url:
+        r.incr(f"clicks:{code}")
+        return RedirectResponse(cached_url, status_code=302)
     
     url_obj = db.query(URL).filter(URL.short_code==code).first()
     if not url_obj:
         raise HTTPException(status_code=404, detail="Short code not found")
     
-    cache[code] = url_obj.long_url
+    # Store in Redis cache with expiration (e.g., 1 hour = 3600 seconds)
+    r.set(f"url:{code}", url_obj.long_url)
+    
+    r.incr(f"clicks:{code}")
+    
     click_counter[code] += 1
     return RedirectResponse(url_obj.long_url, status_code=302)
 
 
-# NOTE:
-# Click counts are stored in-memory and flushed periodically.
-# Some data loss is acceptable for analytics in case of crash.
 @app.post("/internal/flush-clicks")
-def flush_clicks(db: Session = Depends(get_db)):
-    for code, count in click_counter.items():
+def flush_clicks():
+    db = SessionLocal()
+
+    keys = r.keys("clicks:*")
+
+    for key in keys:
+        code = key.split(":")[1]    # clicks:abc123 = 57
+        count = int(r.get(key))
+
         db.query(URL).filter(URL.short_code == code).update(
             {"clicks": URL.clicks + count}
         )
 
+        r.delete(key)
+
     db.commit()
-    click_counter.clear()
     return {"status": "flushed"}
 
 
