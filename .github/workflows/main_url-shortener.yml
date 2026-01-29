@@ -63,7 +63,7 @@ jobs:
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_63631E49FBBF4C129956D9BA3A178A8F }}
+          client-id: ${{ secrets.oidc }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_9EE9CD2836DA4F50B1B2CF175F054D7C }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_B94F25E914DF4542922F343EEB000493 }}
 
@@ -71,6 +71,7 @@ jobs:
         uses: azure/webapps-deploy@v3
         id: deploy-to-webapp
         with:
-          app-name: 'URL-Shortener'
+          app-name: 'url-shawty'
           slot-name: 'Production'
+
           
