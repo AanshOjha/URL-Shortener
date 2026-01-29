@@ -29,7 +29,7 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Mount static files
-app.mount("/static", StaticFiles(directory="frontend"), name="static")
+app.mount("/static", StaticFiles(directory="../frontend"), name="static")
 
 
 click_counter = defaultdict(int)
@@ -126,4 +126,4 @@ def flush_clicks():
 
 @app.get("/")
 def home():
-    return FileResponse("frontend/index.html")
+    return FileResponse("../frontend/index.html")
