@@ -3,7 +3,7 @@ from collections import defaultdict
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, HTMLResponse
 from pydantic import BaseModel
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -120,6 +120,9 @@ def flush_clicks():
     db.commit()
     return {"status": "flushed"}
 
+@app.get("/")
+def home():
+    return HTMLResponse("<h1>Hello, app is working</h1>")
 
 if __name__=="__main__":
     uvicorn.run("main:app", port=80, host="0.0.0.0", reload=True)
