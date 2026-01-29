@@ -1,7 +1,0 @@
-fastapi
-uvicorn
-sqlalchemy
-slowapi
-python-dotenv
-psycopg2
-redis
