@@ -1,0 +1,3 @@
+frontend/*.html linguist-vendored
+frontend/*.css linguist-vendored
+frontend/*.js linguist-vendored

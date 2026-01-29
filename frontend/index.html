@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <h1>SHORTLINK</h1>
+            </div>
+            <p class="tagline">Make your links shorter, cleaner, and more powerful</p>
+        </header>
+
+        <main class="main-content">
+            <div class="input-section">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="longUrl" 
+                        class="url-input" 
+                        placeholder="Paste your long URL here..."
+                        autocomplete="off"
+                    >
+                    <button id="shortenBtn" class="shorten-btn">
+                        <span class="btn-text">Shorten</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                </div>
+                <div id="errorMsg" class="error-message"></div>
+            </div>
+
+            <div id="resultSection" class="result-section hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <span class="success-icon">✓</span>
+                        <h2>Your Short URL</h2>
+                    </div>
+                    <div class="url-display">
+                        <input 
+                            type="text" 
+                            id="shortUrl" 
+                            class="short-url" 
+                            readonly
+                        >
+                        <button id="visitBtn" class="visit-btn">
+                            <span class="visit-icon">🔗</span>
+                            <span class="visit-text">Visit</span>
+                        </button>
+                        <button id="copyBtn" class="copy-btn">
+                            <span class="copy-icon">📋</span>
+                            <span class="copy-text">Copy</span>
+                        </button>
+                    </div>
+                    <div id="copyFeedback" class="copy-feedback hidden">Copied to clipboard!</div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🔗</div>
+                    <h3>Simple & Fast</h3>
+                    <p>Transform long URLs into clean, shareable links instantly</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Secure & Reliable</h3>
+                    <p>Built with rate limiting and Redis caching for optimal performance</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>Track Clicks</h3>
+                    <p>Monitor engagement with built-in analytics tracking</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Built with FastAPI + Redis + PostgreSQL</p>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
