@@ -1,3 +1,4 @@
+import logging
 import os
 from collections import defaultdict
 
@@ -18,6 +19,13 @@ load_dotenv()
 from db import SessionLocal, URL
 from utils import encode_base62
 from redis_client import r
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 
 host = os.environ.get("HOST")
 SHORTCODE_GENERATION_RATE_LIMIT = os.environ.get("SHORTCODE_GENERATION_RATE_LIMIT")
@@ -89,6 +97,8 @@ def shorten(request: Request, req: ShortenRequest, db: Session = Depends(get_db)
 def get_url(request: Request, code: str, db: Session = Depends(get_db)):
     cached_url = r.get(f"url:{code}")
     if cached_url:
+        logger.info(f"✅ CACHE HIT - {code} -> {cached_url}")
+    
         r.incr(f"clicks:{code}")
         return RedirectResponse(cached_url, status_code=302)
     
@@ -102,6 +112,8 @@ def get_url(request: Request, code: str, db: Session = Depends(get_db)):
     r.incr(f"clicks:{code}")
     
     click_counter[code] += 1
+    logger.info(f"❌ CACHE MISS - {code} -> {url_obj.long_url} (now cached)")
+    
     return RedirectResponse(url_obj.long_url, status_code=302)
 
 
@@ -123,6 +135,33 @@ def flush_clicks():
 
     db.commit()
     return {"status": "flushed"}
+
+
+@app.get("/api/v1/stats/{code}")
+async def get_url_stats(code: str):
+    db = SessionLocal()
+    """Get statistics for a shortened URL"""
+    url = db.query(URL).filter(URL.short_code==code).first()
+   
+    if not url:
+        raise HTTPException(status_code=404, detail="URL not found")
+    
+    # Get click count from Redis (live count)
+    redis_clicks = r.get(f"clicks:{code}")
+    redis_count = int(redis_clicks) if redis_clicks else 0
+    
+    # Check if URL is cached
+    cached_url = r.get(f"url:{code}")
+    is_cached = cached_url is not None
+    
+    return {
+        "shortCode": code,
+        "longUrl": url.long_url,
+        "clickCount": url.clicks + redis_count,
+        "dbClickCount": url.clicks,
+        "redisClickCount": redis_count,
+        "isCached": is_cached
+    }
 
 @app.get("/")
 def home():
