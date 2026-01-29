@@ -18,7 +18,7 @@ from db import SessionLocal, URL
 from utils import encode_base62
 from redis_client import r
 
-host = os.environ.get("host")
+host = os.environ.get("HOST")
 SHORTCODE_GENERATION_RATE_LIMIT = os.environ.get("SHORTCODE_GENERATION_RATE_LIMIT")
 REDIRECT_RATE_LIMIT = os.environ.get("REDIRECT_RATE_LIMIT")
 
@@ -57,7 +57,7 @@ def shorten(request: Request, req: ShortenRequest, db: Session = Depends(get_db)
     existing_long_url = db.query(URL).filter(URL.long_url == req.longUrl).first()
 
     if existing_long_url:
-        return {"shortUrl": f"http://{host}/{existing_long_url.short_code}"}
+        return {"shortUrl": f"{host}/{existing_long_url.short_code}"}
 
     try:
         # 1. Store long URL first
@@ -72,12 +72,12 @@ def shorten(request: Request, req: ShortenRequest, db: Session = Depends(get_db)
         new_url.short_code = code
         db.commit()
 
-        return {"shortUrl": f"http://{host}/{code}"}
+        return {"shortUrl": f"{host}/{code}"}
     except IntegrityError:
         # Handle race condition: another request created the same URL
         db.rollback()
         existing = db.query(URL).filter(URL.long_url == req.longUrl).first()
-        return {"shortUrl": f"http://{host}/{existing.short_code}"}
+        return {"shortUrl": f"{host}/{existing.short_code}"}
 
 
 @app.get("/{code}")
