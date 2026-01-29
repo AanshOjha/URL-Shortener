@@ -66,25 +66,18 @@ def shorten(request: Request, req: ShortenRequest, db: Session = Depends(get_db)
     if not is_valid_url(req.longUrl):
         return {"error": "Invalid URL"}
 
-    existing_long_url = db.query(URL).filter(URL.long_url == req.longUrl).first()
-
-    if existing_long_url:
-        return {"shortUrl": f"{host}/{existing_long_url.short_code}"}
-
     try:
         # 1. Store long URL first
         new_url = URL(long_url=req.longUrl)
         db.add(new_url)
         db.flush()  # Flush to get the ID without committing
         
-        # 2. Generate short code from ID
         code = encode_base62(new_url.id)
-        
-        # 3. Set short code and commit once
         new_url.short_code = code
         db.commit()
 
         return {"shortUrl": f"{host}/{code}"}
+    
     except IntegrityError:
         # Handle race condition: another request created the same URL
         db.rollback()
