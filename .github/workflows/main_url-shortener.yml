@@ -5,9 +5,9 @@
 name: Build and deploy
 
 on:
-  push:
-    branches:
-      - main
+  #push:
+    #branches:
+      #- main
   workflow_dispatch:
 
 jobs:
@@ -58,3 +58,4 @@ jobs:
           app-name: "url-shawty"
           slot-name: "Production"
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_25FBC47112C1429D98134C5FE2DD74FB }}
+
