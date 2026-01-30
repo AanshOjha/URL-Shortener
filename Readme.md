@@ -1,7 +1,7 @@
 # URL Shortener
 
 
-[Demo Video](https://github.com/user-attachments/assets/ae2f0db6-a151-4e54-a7d2-7ed65ef59698)
+[Demo Video](https://github-production-user-asset-6210df.s3.amazonaws.com/108977462/542945027-ae2f0db6-a151-4e54-a7d2-7ed65ef59698.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20260130%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260130T153942Z&X-Amz-Expires=300&X-Amz-Signature=0107547150bd39036f1448e354a90073618254e945b6926bf31ca6b93e2c0f32&X-Amz-SignedHeaders=host)
 
 
 High-performance URL shortening service built with FastAPI, PostgreSQL, and Redis.
