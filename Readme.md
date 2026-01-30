@@ -1,5 +1,9 @@
 # URL Shortener
 
+
+[Demo Video](https://github.com/user-attachments/assets/ae2f0db6-a151-4e54-a7d2-7ed65ef59698)
+
+
 High-performance URL shortening service built with FastAPI, PostgreSQL, and Redis.
 
 ---
