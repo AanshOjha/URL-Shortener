@@ -10,3 +10,5 @@ def encode_base62(num: int) -> str:
         num //= 62
     
     return result
+
+# Ready to use snowflake ID generation

@@ -2,9 +2,8 @@ import logging
 import os
 from collections import defaultdict
 
-import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import RedirectResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -60,6 +59,11 @@ class ShortenRequest(BaseModel):
     longUrl: str
 
 
+class AdminCredentials(BaseModel):
+    username: str
+    password: str
+
+
 @app.post("/api/v1/shorten")
 @limiter.limit(f"{os.environ.get("SHORTCODE_GENERATION_RATE_LIMIT")}/{os.environ.get("RATE_LIMIT_UNIT")}")
 def shorten(request: Request, req: ShortenRequest, db: Session = Depends(get_db)):
@@ -111,7 +115,11 @@ def get_url(request: Request, code: str, db: Session = Depends(get_db)):
 
 
 @app.post("/internal/flush-clicks")
-def flush_clicks():
+def flush_clicks(credentials: AdminCredentials):
+    if credentials.username != os.environ.get('ADMIN_USER') or credentials.password != os.environ.get('ADMIN_PASS'):
+        raise HTTPException(status_code=403, detail="Wrong admin credentials")
+    
+     
     db = SessionLocal()
 
     keys = r.keys("clicks:*")
